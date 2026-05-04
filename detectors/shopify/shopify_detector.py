@@ -10,8 +10,8 @@ from playwright.async_api import async_playwright
 # --- CONFIGURAZIONE ---
 CONCURRENT_LIMIT = 20  
 TIMEOUT_SECONDS = 20   
-FILE_INPUT = "data/siti.txt"
-FILE_OUTPUT = "data/output/report_shopify.csv"
+FILE_INPUT = "detectors/shopify/data/siti.txt"
+FILE_OUTPUT = "detectors/shopify/data/output/report_shopify.csv"
 
 async def verifica_shopify_full(url, semaphore):
     async with semaphore:
