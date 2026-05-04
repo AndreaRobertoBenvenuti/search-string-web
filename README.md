@@ -12,11 +12,12 @@ Detection rules are **fully config-driven**: adding a new technology requires on
 tech-stack-detector/
 ├── engine/                        # Generic async waterfall engine
 │   ├── core.py                    # Main runner — orchestrates phases, writes CSV
+│   ├── rate_limiter.py            # Per-domain rate limiting
 │   └── phases/
 │       ├── dns.py                 # Phase 1: CNAME lookup
-│       ├── headers.py             # Phase 2: HTTP response headers
-│       ├── json_probe.py          # Phase 3: JSON endpoint probe
-│       └── browser.py             # Phase 4: Playwright JS/HTML inspection
+│       ├── headers.py             # Phase 2: HTTP response headers (with retry/backoff)
+│       ├── json_probe.py          # Phase 3: JSON endpoint probe (with retry/backoff)
+│       └── browser.py             # Phase 4: Playwright JS/HTML inspection (stealth mode)
 ├── configs/                       # Detection rules, one YAML per technology
 │   ├── ecommerce/                 # Shopify, WooCommerce, Magento, PrestaShop, BigCommerce, OpenCart, Squarespace
 │   ├── cms/                       # WordPress, Drupal, Joomla, Webflow, Ghost, Wix, Squarespace
@@ -45,7 +46,7 @@ tech-stack-detector/
 Python 3.10+:
 
 ```bash
-pip install playwright aiohttp dnspython pyyaml
+pip install -r requirements.txt
 
 # Install headless browser binaries
 playwright install
@@ -66,8 +67,13 @@ python run.py --config configs/ecommerce/woocommerce.yaml --input data/sites.txt
 python run.py --config configs/crm_marketing/hubspot.yaml --input data/sites.txt
 python run.py --config configs/support/intercom.yaml --input data/sites.txt
 
-# Tune concurrency and timeout
-python run.py --config configs/ecommerce/shopify.yaml --input data/sites.txt --concurrent 30 --timeout 25
+# Polite mode — safe for scanning unknown/public sites
+python run.py --config configs/ecommerce/shopify.yaml --input data/sites.txt \
+    --concurrent 10 --delay-min 1 --delay-max 3 --domain-gap 2 --respect-robots
+
+# Fast mode — trusted lists, no repeated domains
+python run.py --config configs/ecommerce/shopify.yaml --input data/sites.txt \
+    --concurrent 30 --timeout 25
 ```
 
 **Input file** (`data/sites.txt`): one URL or domain per line. The engine auto-prepends `https://` to bare domains.
@@ -245,9 +251,38 @@ rules:
 
 ---
 
+## Politeness & Anti-DDoS Perception
+
+The engine includes several mechanisms to avoid being perceived as aggressive traffic:
+
+| Mechanism | Flag | Default | What it does |
+|-----------|------|---------|-------------|
+| **Realistic headers** | built-in | always on | Sends full browser header set (Accept, Sec-Fetch-*, etc.) instead of a bare User-Agent |
+| **UA rotation** | built-in | always on | Picks a random User-Agent (Chrome Win/Mac, Firefox, Safari) per request |
+| **Playwright stealth** | built-in | on if `playwright-stealth` installed | Patches `navigator.webdriver`, canvas fingerprint, and other headless signals |
+| **Jitter delay** | `--delay-min` / `--delay-max` | 0s | Random sleep before each request — breaks the perfectly regular timing pattern |
+| **Per-domain gap** | `--domain-gap` | 0s | Minimum seconds between requests to the same domain — prevents hammering shared CDNs |
+| **Retry on 429/503** | built-in | always on | Honors `Retry-After` header and retries up to 3× with exponential backoff |
+| **robots.txt** | `--respect-robots` | off | Skips URLs disallowed by robots.txt |
+
+**Recommended presets:**
+
+```bash
+# Polite — unknown lists, public internet
+--concurrent 10 --delay-min 1 --delay-max 3 --domain-gap 2 --respect-robots
+
+# Balanced — internal/trusted lists
+--concurrent 20 --delay-min 0.5 --delay-max 1.5 --domain-gap 1
+
+# Fast — controlled environment, no repeated domains
+--concurrent 30
+```
+
+---
+
 ## Legal & Ethics
 
-- **Server load**: Concurrency limits and timeouts prevent the tool from being mistaken for a DoS attack.
+- **Server load**: Built-in concurrency limits, jitter, and per-domain throttling prevent the tool from being mistaken for a DoS attack.
 - **Privacy**: Only public technical metadata is analyzed. No personal data is extracted. **GDPR compliant**.
 
 ---
