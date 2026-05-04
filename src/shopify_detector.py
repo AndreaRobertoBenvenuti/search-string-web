@@ -2,6 +2,7 @@ import asyncio
 import aiohttp
 import dns.asyncresolver
 import csv
+import os
 import time
 from urllib.parse import urlparse
 from playwright.async_api import async_playwright
@@ -9,8 +10,8 @@ from playwright.async_api import async_playwright
 # --- CONFIGURAZIONE ---
 CONCURRENT_LIMIT = 20  
 TIMEOUT_SECONDS = 20   
-FILE_INPUT = "src/robusto/siti.txt" 
-FILE_OUTPUT = "src/robusto/report_shopify_avanzato.csv"
+FILE_INPUT = "data/siti.txt"
+FILE_OUTPUT = "data/output/report_shopify.csv"
 
 async def verifica_shopify_full(url, semaphore):
     async with semaphore:
@@ -97,6 +98,7 @@ async def main():
         print(f"❌ Errore: File {FILE_INPUT} non trovato.")
         return
 
+    os.makedirs(os.path.dirname(FILE_OUTPUT), exist_ok=True)
     semaphore = asyncio.Semaphore(CONCURRENT_LIMIT)
     risultati_finali = []
 

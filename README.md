@@ -1,96 +1,128 @@
-# 🚀 Search-String-Web: Shopify Detector & Lead Qualifier
+# Search-String-Web: Shopify Detector & Lead Qualifier
 
-Questo progetto è uno strumento avanzato di **Web Intelligence** progettato per identificare l'utilizzo della tecnologia **Shopify** su larga scala. A differenza dei tool commerciali standard, il sistema utilizza un approccio a "cascata" (Waterfall) su 4 livelli per massimizzare la precisione e minimizzare i falsi positivi, distinguendo tra siti attivi, siti che usano altre tecnologie e siti "morti" (offline).
+A **Web Intelligence** tool that detects Shopify usage at scale with high precision. It uses a 4-level waterfall detection method to minimize false positives and classifies every site as active, dead, or running a competing technology — turning raw URL lists into qualified leads.
 
 ---
 
-## 📂 Struttura del Progetto
+## Project Structure
 
-Il progetto riflette l'evoluzione tecnologica dello sviluppo, dalla semplice ricerca testuale all'analisi asincrona parallela di livello enterprise:
-
-```text
-search-string-web
-├─ .structure.md
-├─ LICENSE
-├─ README.md
-└─ src
-   ├─ cerca_stringa.py           # V1: Ricerca testuale semplice (0 cost)
-   ├─ cerca_stringa_pro.py       # V2: Identikit di indizi (Fingerprinting)
-   ├─ cerca_stringa_proDEBUG.py  # V3: Versione con log dettagliati di debug
-   └─ robusto
-      ├─ cerca_shopify.py        # V4: Motore ASINCRO-PARALLELO definitivo
-      ├─ cerca_shopify_other.py  # Permette di identificare anche altre piattaforme 
-      ├─ risultati_shopify.csv   # Report finale generato per Excel
-      └─ siti.txt                # Lista degli URL di input (uno per riga)
+```
+search-string-web/
+├── src/
+│   └── shopify_detector.py    # Main async parallel engine (production-ready)
+├── data/
+│   ├── siti.txt               # Input file — one URL per line
+│   ├── sample_output.csv      # Example output
+│   └── output/                # Generated reports are saved here
+├── .old/                      # Deprecated engine versions (kept for reference)
+│   ├── v1_cerca_stringa.py    # V1: Basic synchronous text search
+│   ├── v2_cerca_stringa_pro.py      # V2: 4-phase fingerprinting
+│   ├── v3_cerca_stringa_proDEBUG.py # V3: V2 with verbose debug logging
+│   └── v4_cerca_shopify.py    # V4: Async engine, simpler output format
+├── LICENSE
+└── README.md
 ```
 
 ---
 
-## 🛠️ Requisiti Tecnici
+## Requirements
 
-Il progetto richiede **Python 3.10+**. Per installare le dipendenze necessarie, esegui i seguenti comandi nel terminale:
+Python 3.10+. Install dependencies:
 
 ```bash
-# Installazione delle librerie core
 pip install playwright aiohttp dnspython requests
 
-# Installazione dei browser invisibili (necessario per Playwright)
+# Install headless browser binaries (required for Playwright)
 playwright install
 ```
 
 ---
 
-## 🧠 Le 4 Fasi di Rilevamento (Metodo Waterfall)
+## Usage
 
-Per garantire la massima affidabilità e velocità, lo script `cerca_shopify.py` esegue i test in ordine di efficienza energetica e computazionale:
+### 1. Prepare input
 
-| # | Fase | Descrizione |
-|---|------|-------------|
-| 1 | **DNS Lookup** 🛰️ | Verifica i record CNAME del dominio per individuare puntamenti diretti ai server `myshopify.com`. È la fase più veloce. |
-| 2 | **HTTP Headers** 📧 | Analizza le risposte del server alla ricerca di firme tecniche (es. `X-Shopify-Stage`) senza scaricare l'intera pagina. |
-| 3 | **JSON API Probing** 🔑 | Tenta di accedere al catalogo pubblico tramite l'endpoint `/products.json`. Se risponde, conferma Shopify anche in architetture "Headless". |
-| 4 | **JavaScript & RAM** 🧪 | Utilizza Playwright per caricare il sito in un browser invisibile e interroga la memoria RAM per rilevare l'oggetto `window.Shopify`. Fondamentale per i siti più protetti. |
+Add the URLs to analyze in `data/siti.txt`, one per line. Plain domains work too — the script automatically prepends `https://`:
 
----
-
-## 🚀 Utilizzo
-
-### 1. Preparazione Input
-
-Inserisci gli URL da analizzare nel file `src/robusto/siti.txt`. Lo script accetta domini semplici (es. `azienda.com`) e aggiunge automaticamente il protocollo `https://`.
-
-### 2. Esecuzione
-
-Lancia lo script posizionandoti nella cartella principale del progetto:
-
-```bash
-python src/robusto/cerca_shopify.py
+```
+allbirds.com
+www.example.com
+https://another-store.com
 ```
 
-Il sistema processa di default **20 siti in parallelo**, permettendo di analizzare centinaia di siti in pochissimi minuti.
+### 2. Run
+
+Execute from the project root:
+
+```bash
+python src/shopify_detector.py
+```
+
+The engine processes **20 sites in parallel** by default (configurable via `CONCURRENT_LIMIT`). Hundreds of sites can be analyzed in minutes.
 
 ---
 
-## 📊 Interpretazione del Report Finale
+## 4-Phase Detection (Waterfall Method)
 
-Il file `report_shopify_avanzato.csv` viene generato con codifica `utf-8-sig` e separatore `;` per una compatibilità perfetta con **Microsoft Excel**.
+Each site is tested in order of speed and computational cost. Detection stops at the first positive result.
 
-| Colonna | Significato |
-|---------|-------------|
-| `URL` | L'indirizzo del sito analizzato. |
-| `USA SHOPIFY` | `SI` (confermato) o `NO`. |
-| `METODO RILEVAMENTO` | Indica quale fase ha avuto successo (DNS, Headers, JSON, JavaScript, ecc.). |
-| `STATO SITO` | `Attivo`, `Sito Inesistente`, `Errore Connessione` o `Timeout`. |
-
-> **💡 Valore di Business:** I siti contrassegnati come `NO` ma con stato `Attivo (Altra Tecnologia)` rappresentano opportunità di migrazione (es. siti su WooCommerce o Wix). I siti "Morti" vengono automaticamente filtrati per non far perdere tempo al team commerciale.
+| # | Phase | Description |
+|---|-------|-------------|
+| 1 | **DNS Lookup** | Checks CNAME records for direct `myshopify.com` pointers. Fastest, zero cost. |
+| 2 | **HTTP Headers** | Inspects server response headers for Shopify signatures (e.g. `X-Shopify-Stage`) without downloading the full page. |
+| 3 | **JSON API Probe** | Attempts `/products.json` — confirms Shopify even on headless storefronts. |
+| 4 | **JavaScript / Browser RAM** | Uses Playwright to load the page in a headless browser and checks for `window.Shopify` in memory. Catches heavily customized implementations. |
 
 ---
 
-## ⚖️ Note Legali ed Etiche
+## Output
 
-- **Rispetto dei Server:** Lo script implementa timeout e limiti di concorrenza per evitare di essere scambiato per un attacco DoS.
-- **Privacy:** Il sistema analizza solo metadati tecnologici pubblici. Non vengono estratti dati personali sensibili (**GDPR Compliant**).
+Results are saved to `data/output/report_shopify.csv` (UTF-8 with BOM, semicolon-delimited for direct Excel compatibility).
+
+| Column | Values |
+|--------|--------|
+| `URL` | The analyzed site address |
+| `USA SHOPIFY` | `SI` (confirmed) or `NO` |
+| `METODO RILEVAMENTO` | Which detection phase succeeded (DNS, Headers, JSON API, JavaScript, HTML Source) |
+| `STATO SITO` | `Attivo`, `Attivo (Altra Tecnologia)`, `Sito Inesistente/Scaduto`, `Errore Connessione (Sito Morto)`, `Timeout (Sito Lentissimo)` |
+
+A summary is printed to the console at the end:
+
+```
+========================================
+📊 RECAP FINALE ANALISI
+========================================
+✅ Siti Shopify Trovati:     42
+🔍 Concorrenti (Altra Tech): 31
+💀 Siti Morti/Offline:       7
+📈 Totale Analizzati:        100
+⏱️ Tempo Impiegato:          94.3 secondi
+📂 Report salvato in:        data/output/report_shopify.csv
+========================================
+```
+
+> **Business value:** Sites marked `NO` with status `Attivo (Altra Tecnologia)` are migration opportunities (e.g. WooCommerce or Wix stores). Dead sites are filtered automatically so the sales team doesn't waste time on them.
 
 ---
 
-*Sviluppato per trasformare liste di siti grezze in lead qualificati per il team commerciale.*
+## Configuration
+
+Edit the constants at the top of `src/shopify_detector.py`:
+
+| Constant | Default | Description |
+|----------|---------|-------------|
+| `CONCURRENT_LIMIT` | `20` | Max sites processed in parallel |
+| `TIMEOUT_SECONDS` | `20` | Per-site timeout |
+| `FILE_INPUT` | `data/siti.txt` | Input URL list |
+| `FILE_OUTPUT` | `data/output/report_shopify.csv` | Output report path |
+
+---
+
+## Legal & Ethics
+
+- **Server load**: Concurrency limits and timeouts are in place to avoid being mistaken for a DoS attack.
+- **Privacy**: Only public technical metadata is analyzed. No personal data is extracted. **GDPR compliant**.
+
+---
+
+*Built to transform raw site lists into qualified leads for sales teams.*
