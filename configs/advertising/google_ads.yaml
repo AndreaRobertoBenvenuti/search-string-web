@@ -1,0 +1,9 @@
+name: Google Ads
+
+rules:
+  browser:
+    js_global: window.google_trackConversion
+    html_contains:
+      - googleadservices.com/pagead/conversion
+      - googlesyndication.com
+      - AW-

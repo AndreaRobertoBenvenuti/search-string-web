@@ -1,0 +1,8 @@
+name: PayPal
+
+rules:
+  browser:
+    js_global: window.paypal
+    html_contains:
+      - paypal.com/sdk/js
+      - paypalobjects.com

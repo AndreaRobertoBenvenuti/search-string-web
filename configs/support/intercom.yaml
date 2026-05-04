@@ -1,0 +1,8 @@
+name: Intercom
+
+rules:
+  browser:
+    js_global: window.Intercom
+    html_contains:
+      - widget.intercom.io
+      - js.intercomcdn.com

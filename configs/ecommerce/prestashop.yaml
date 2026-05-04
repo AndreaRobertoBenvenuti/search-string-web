@@ -1,0 +1,13 @@
+name: PrestaShop
+
+rules:
+  headers:
+    contains:
+      - x-powered-by: PrestaShop
+
+  browser:
+    js_global: window.prestashop
+    html_contains:
+      - /modules/ps_
+      - /themes/classic/
+      - prestashop

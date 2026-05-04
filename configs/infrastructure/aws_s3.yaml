@@ -1,0 +1,8 @@
+name: AWS S3
+
+rules:
+  headers:
+    contains:
+      - x-amz-request-id
+      - x-amz-id-2
+      - server: AmazonS3

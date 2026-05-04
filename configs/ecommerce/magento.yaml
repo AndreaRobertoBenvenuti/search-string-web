@@ -1,0 +1,15 @@
+name: Magento
+
+rules:
+  headers:
+    contains:
+      - x-magento-
+      - mage-
+
+  browser:
+    js_global: window.Magento
+    html_contains:
+      - /static/frontend/
+      - mage/translate
+      - mage/cookies
+      - requirejs/require.js

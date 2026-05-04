@@ -1,0 +1,8 @@
+name: Meta Pixel (Facebook)
+
+rules:
+  browser:
+    js_global: window.fbq
+    html_contains:
+      - connect.facebook.net/en_US/fbevents.js
+      - connect.facebook.net/signals/

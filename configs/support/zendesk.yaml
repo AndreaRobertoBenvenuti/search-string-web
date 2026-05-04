@@ -1,0 +1,9 @@
+name: Zendesk
+
+rules:
+  browser:
+    js_global: window.zE
+    html_contains:
+      - static.zdassets.com
+      - ekr.zdassets.com
+      - zendesk.com/embeddable

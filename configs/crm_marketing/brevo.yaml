@@ -1,0 +1,8 @@
+name: Brevo (ex Sendinblue)
+
+rules:
+  browser:
+    html_contains:
+      - sibautomation.com
+      - sendinblue.com
+      - brevo.com/tracker

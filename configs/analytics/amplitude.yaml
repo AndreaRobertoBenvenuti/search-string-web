@@ -1,0 +1,8 @@
+name: Amplitude
+
+rules:
+  browser:
+    js_global: window.amplitude
+    html_contains:
+      - cdn.amplitude.com
+      - api.amplitude.com

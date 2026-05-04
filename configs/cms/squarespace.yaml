@@ -1,0 +1,9 @@
+name: Squarespace
+
+rules:
+  browser:
+    js_global: window.Squarespace
+    html_contains:
+      - static1.squarespace.com
+      - squarespace.com/s/
+      - SQUARESPACE_CONTEXT

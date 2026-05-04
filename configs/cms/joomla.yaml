@@ -1,0 +1,13 @@
+name: Joomla
+
+rules:
+  headers:
+    contains:
+      - x-content-encoded-by: Joomla
+
+  browser:
+    js_global: window.Joomla
+    html_contains:
+      - /media/jui/
+      - /media/system/js/
+      - generator" content="Joomla

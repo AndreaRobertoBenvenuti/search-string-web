@@ -1,0 +1,9 @@
+name: Mailchimp
+
+rules:
+  browser:
+    js_global: window.mc
+    html_contains:
+      - chimpstatic.com
+      - mailchimp.com/subscribe
+      - list-manage.com

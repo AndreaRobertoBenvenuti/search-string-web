@@ -1,0 +1,8 @@
+name: Segment
+
+rules:
+  browser:
+    js_global: window.analytics
+    html_contains:
+      - cdn.segment.com
+      - cdn.segment.io

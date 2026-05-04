@@ -1,0 +1,16 @@
+name: BigCommerce
+
+rules:
+  dns:
+    cname_contains:
+      - bigcommerce.com
+
+  headers:
+    contains:
+      - x-bc-
+
+  browser:
+    js_global: window.BCData
+    html_contains:
+      - cdn11.bigcommerce.com
+      - bigcommerce.com/s-

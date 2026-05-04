@@ -17,12 +17,15 @@ tech-stack-detector/
 │       ├── headers.py             # Phase 2: HTTP response headers
 │       ├── json_probe.py          # Phase 3: JSON endpoint probe
 │       └── browser.py             # Phase 4: Playwright JS/HTML inspection
-├── configs/                       # One YAML file per technology
-│   ├── shopify.yaml
-│   ├── woocommerce.yaml
-│   ├── wordpress.yaml
-│   ├── hubspot.yaml
-│   └── cloudflare.yaml
+├── configs/                       # Detection rules, one YAML per technology
+│   ├── ecommerce/                 # Shopify, WooCommerce, Magento, PrestaShop, BigCommerce, OpenCart, Squarespace
+│   ├── cms/                       # WordPress, Drupal, Joomla, Webflow, Ghost, Wix, Squarespace
+│   ├── crm_marketing/             # HubSpot, Salesforce, Marketo, Klaviyo, Mailchimp, ActiveCampaign, Brevo
+│   ├── analytics/                 # GA4, GTM, Mixpanel, Hotjar, Segment, Amplitude, Heap
+│   ├── support/                   # Zendesk, Intercom, Freshdesk, Drift, Crisp, Tidio
+│   ├── infrastructure/            # Cloudflare, Vercel, Netlify, Fastly, AWS CloudFront, AWS S3
+│   ├── payments/                  # Stripe, PayPal, Klarna, Adyen, Scalapay
+│   └── advertising/               # Meta Pixel, Google Ads, LinkedIn Insight, TikTok, Microsoft Ads
 ├── detectors/
 │   └── shopify/                   # Original standalone Shopify detector (kept for reference)
 │       ├── shopify_detector.py
@@ -54,13 +57,17 @@ playwright install
 
 ```bash
 # Detect Shopify across a URL list
-python run.py --config configs/shopify.yaml --input data/sites.txt
+python run.py --config configs/ecommerce/shopify.yaml --input data/sites.txt
 
 # Detect WooCommerce, custom output path
-python run.py --config configs/woocommerce.yaml --input data/sites.txt --output data/output/woo.csv
+python run.py --config configs/ecommerce/woocommerce.yaml --input data/sites.txt --output data/output/woo.csv
+
+# Detect HubSpot or Intercom
+python run.py --config configs/crm_marketing/hubspot.yaml --input data/sites.txt
+python run.py --config configs/support/intercom.yaml --input data/sites.txt
 
 # Tune concurrency and timeout
-python run.py --config configs/shopify.yaml --input data/sites.txt --concurrent 30 --timeout 25
+python run.py --config configs/ecommerce/shopify.yaml --input data/sites.txt --concurrent 30 --timeout 25
 ```
 
 **Input file** (`data/sites.txt`): one URL or domain per line. The engine auto-prepends `https://` to bare domains.
@@ -100,7 +107,7 @@ Each site is tested in order of speed and cost. Detection stops at the first pos
 Create a YAML file in `configs/`. All fields are optional — only include the phases that apply.
 
 ```yaml
-# configs/magento.yaml
+# configs/ecommerce/magento.yaml
 name: Magento
 
 rules:
@@ -119,22 +126,96 @@ rules:
 Then run:
 
 ```bash
-python run.py --config configs/magento.yaml --input data/sites.txt
+python run.py --config configs/ecommerce/magento.yaml --input data/sites.txt
 ```
 
 That's it.
 
 ---
 
-## Built-in configs
+## Built-in configs (35 technologies)
 
-| Config | Detects | Phases used |
-|--------|---------|-------------|
-| `shopify.yaml` | Shopify storefronts | DNS, Headers, JSON, Browser |
-| `woocommerce.yaml` | WooCommerce stores | Headers, JSON, Browser |
-| `wordpress.yaml` | WordPress sites | Headers, JSON, Browser |
-| `hubspot.yaml` | HubSpot CMS / tracking | Headers, Browser |
-| `cloudflare.yaml` | Cloudflare CDN | Headers only |
+### `ecommerce/`
+| Config | Detects | Phases |
+|--------|---------|--------|
+| `shopify.yaml` | Shopify | DNS, Headers, JSON, Browser |
+| `woocommerce.yaml` | WooCommerce | Headers, JSON, Browser |
+| `magento.yaml` | Magento | Headers, Browser |
+| `prestashop.yaml` | PrestaShop | Headers, Browser |
+| `bigcommerce.yaml` | BigCommerce | DNS, Headers, Browser |
+| `opencart.yaml` | OpenCart | Browser |
+| `squarespace_commerce.yaml` | Squarespace Commerce | Browser |
+
+### `cms/`
+| Config | Detects | Phases |
+|--------|---------|--------|
+| `wordpress.yaml` | WordPress | Headers, JSON, Browser |
+| `drupal.yaml` | Drupal | Headers, Browser |
+| `joomla.yaml` | Joomla | Headers, Browser |
+| `webflow.yaml` | Webflow | Headers, Browser |
+| `ghost.yaml` | Ghost | Headers, Browser |
+| `squarespace.yaml` | Squarespace | Browser |
+| `wix.yaml` | Wix | DNS, Headers, Browser |
+
+### `crm_marketing/`
+| Config | Detects | Phases |
+|--------|---------|--------|
+| `hubspot.yaml` | HubSpot | Headers, Browser |
+| `salesforce.yaml` | Salesforce / Pardot | Headers, Browser |
+| `marketo.yaml` | Marketo | Browser |
+| `klaviyo.yaml` | Klaviyo | Browser |
+| `mailchimp.yaml` | Mailchimp | Browser |
+| `activecampaign.yaml` | ActiveCampaign | Browser |
+| `brevo.yaml` | Brevo (ex Sendinblue) | Browser |
+
+### `analytics/`
+| Config | Detects | Phases |
+|--------|---------|--------|
+| `google_analytics.yaml` | Google Analytics GA4 | Browser |
+| `google_tag_manager.yaml` | Google Tag Manager | Browser |
+| `mixpanel.yaml` | Mixpanel | Browser |
+| `hotjar.yaml` | Hotjar | Browser |
+| `segment.yaml` | Segment | Browser |
+| `amplitude.yaml` | Amplitude | Browser |
+| `heap.yaml` | Heap | Browser |
+
+### `support/`
+| Config | Detects | Phases |
+|--------|---------|--------|
+| `zendesk.yaml` | Zendesk | Browser |
+| `intercom.yaml` | Intercom | Browser |
+| `freshdesk.yaml` | Freshdesk / Freshchat | Browser |
+| `drift.yaml` | Drift | Browser |
+| `crisp.yaml` | Crisp | Browser |
+| `tidio.yaml` | Tidio | Browser |
+
+### `infrastructure/`
+| Config | Detects | Phases |
+|--------|---------|--------|
+| `cloudflare.yaml` | Cloudflare | Headers |
+| `vercel.yaml` | Vercel | Headers |
+| `netlify.yaml` | Netlify | Headers |
+| `fastly.yaml` | Fastly | Headers |
+| `aws_cloudfront.yaml` | AWS CloudFront | Headers |
+| `aws_s3.yaml` | AWS S3 | Headers |
+
+### `payments/`
+| Config | Detects | Phases |
+|--------|---------|--------|
+| `stripe.yaml` | Stripe | Browser |
+| `paypal.yaml` | PayPal | Browser |
+| `klarna.yaml` | Klarna | Browser |
+| `adyen.yaml` | Adyen | Browser |
+| `scalapay.yaml` | Scalapay | Browser |
+
+### `advertising/`
+| Config | Detects | Phases |
+|--------|---------|--------|
+| `meta_pixel.yaml` | Meta Pixel (Facebook) | Browser |
+| `google_ads.yaml` | Google Ads | Browser |
+| `linkedin_insight.yaml` | LinkedIn Insight Tag | Browser |
+| `tiktok_pixel.yaml` | TikTok Pixel | Browser |
+| `microsoft_ads.yaml` | Microsoft Ads (Bing) | Browser |
 
 ---
 

@@ -1,0 +1,8 @@
+name: Heap
+
+rules:
+  browser:
+    js_global: window.heap
+    html_contains:
+      - cdn.heapanalytics.com
+      - heap.load(

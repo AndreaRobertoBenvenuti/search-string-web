@@ -1,0 +1,8 @@
+name: Crisp
+
+rules:
+  browser:
+    js_global: window.$crisp
+    html_contains:
+      - client.crisp.chat
+      - crisp.chat/g.js

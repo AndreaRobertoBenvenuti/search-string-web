@@ -1,0 +1,8 @@
+name: Hotjar
+
+rules:
+  browser:
+    js_global: window.hj
+    html_contains:
+      - static.hotjar.com
+      - hotjar.com/c/hotjar-

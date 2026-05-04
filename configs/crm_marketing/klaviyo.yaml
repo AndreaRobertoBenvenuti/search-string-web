@@ -1,0 +1,8 @@
+name: Klaviyo
+
+rules:
+  browser:
+    js_global: window._learnq
+    html_contains:
+      - static.klaviyo.com
+      - klaviyo.com/media/

@@ -1,0 +1,9 @@
+name: Squarespace Commerce
+
+rules:
+  browser:
+    js_global: window.Squarespace
+    html_contains:
+      - squarespace-checkout
+      - sqs-cart-
+      - static1.squarespace.com

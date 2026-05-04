@@ -1,0 +1,13 @@
+name: Ghost
+
+rules:
+  headers:
+    contains:
+      - x-ghost-cache-status
+
+  browser:
+    js_global: window.Ghost
+    html_contains:
+      - content="Ghost
+      - ghost/core
+      - ghost.min.js

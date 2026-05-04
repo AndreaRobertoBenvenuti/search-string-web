@@ -1,0 +1,7 @@
+name: Vercel
+
+rules:
+  headers:
+    contains:
+      - x-vercel-id
+      - x-vercel-cache

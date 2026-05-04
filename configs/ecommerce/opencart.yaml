@@ -1,0 +1,9 @@
+name: OpenCart
+
+rules:
+  browser:
+    js_global: window.opencart
+    html_contains:
+      - /catalog/view/theme/
+      - route=common/home
+      - opencart

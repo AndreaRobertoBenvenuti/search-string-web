@@ -1,0 +1,13 @@
+name: Webflow
+
+rules:
+  headers:
+    contains:
+      - x-powered-by: Webflow
+
+  browser:
+    js_global: window.Webflow
+    html_contains:
+      - data-wf-site
+      - data-wf-page
+      - webflow.com/css/

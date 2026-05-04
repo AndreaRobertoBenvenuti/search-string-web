@@ -1,0 +1,8 @@
+name: Netlify
+
+rules:
+  headers:
+    contains:
+      - x-nf-request-id
+      - netlify
+      - server: Netlify

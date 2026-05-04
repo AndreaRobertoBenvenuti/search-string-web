@@ -1,0 +1,8 @@
+name: Microsoft Ads (Bing)
+
+rules:
+  browser:
+    js_global: window.uetq
+    html_contains:
+      - bat.bing.com/bat.js
+      - clarity.ms

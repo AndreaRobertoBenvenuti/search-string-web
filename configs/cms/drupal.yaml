@@ -1,0 +1,14 @@
+name: Drupal
+
+rules:
+  headers:
+    contains:
+      - x-drupal-cache
+      - x-generator: Drupal
+
+  browser:
+    js_global: window.Drupal
+    html_contains:
+      - /sites/default/files/
+      - /core/misc/drupal.js
+      - drupal.js

@@ -1,0 +1,9 @@
+name: Google Analytics (GA4)
+
+rules:
+  browser:
+    js_global: window.gtag
+    html_contains:
+      - googletagmanager.com/gtag/js
+      - gtag('config'
+      - G-

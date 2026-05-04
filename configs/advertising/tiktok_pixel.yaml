@@ -1,0 +1,8 @@
+name: TikTok Pixel
+
+rules:
+  browser:
+    js_global: window.ttq
+    html_contains:
+      - analytics.tiktok.com
+      - tiktok.com/i18n/pixel

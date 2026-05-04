@@ -1,0 +1,8 @@
+name: AWS CloudFront
+
+rules:
+  headers:
+    contains:
+      - x-amz-cf-id
+      - via: CloudFront
+      - x-amz-cf-pop

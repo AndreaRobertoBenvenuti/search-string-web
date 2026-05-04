@@ -1,0 +1,8 @@
+name: Google Tag Manager
+
+rules:
+  browser:
+    js_global: window.google_tag_manager
+    html_contains:
+      - googletagmanager.com/gtm.js
+      - GTM-

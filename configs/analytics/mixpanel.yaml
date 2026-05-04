@@ -1,0 +1,8 @@
+name: Mixpanel
+
+rules:
+  browser:
+    js_global: window.mixpanel
+    html_contains:
+      - cdn.mxpnl.com
+      - cdn4.mxpnl.com

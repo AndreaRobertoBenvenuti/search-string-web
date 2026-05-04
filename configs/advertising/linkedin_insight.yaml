@@ -1,0 +1,8 @@
+name: LinkedIn Insight Tag
+
+rules:
+  browser:
+    js_global: window._linkedin_data_partner_ids
+    html_contains:
+      - snap.licdn.com/li.lms-analytics
+      - linkedin.com/px/li_sync

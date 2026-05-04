@@ -1,0 +1,8 @@
+name: Fastly
+
+rules:
+  headers:
+    contains:
+      - fastly-restarts
+      - x-served-by
+      - via: 1.1 varnish

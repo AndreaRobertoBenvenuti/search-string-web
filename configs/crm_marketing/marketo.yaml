@@ -1,0 +1,9 @@
+name: Marketo
+
+rules:
+  browser:
+    js_global: window.Munchkin
+    html_contains:
+      - munchkin.marketo.net
+      - mktoresp.com
+      - marketo.com/index.php/leadCapture

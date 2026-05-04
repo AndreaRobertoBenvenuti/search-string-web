@@ -1,0 +1,13 @@
+name: Salesforce
+
+rules:
+  headers:
+    contains:
+      - x-salesforce-
+
+  browser:
+    js_global: window.SalesforceInteractions
+    html_contains:
+      - salesforce.com/servlet/
+      - pardot.com/pd.js
+      - pi.pardot.com

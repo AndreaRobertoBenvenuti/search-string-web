@@ -1,0 +1,8 @@
+name: ActiveCampaign
+
+rules:
+  browser:
+    js_global: window.vgo
+    html_contains:
+      - trackcmp.net
+      - activehosted.com

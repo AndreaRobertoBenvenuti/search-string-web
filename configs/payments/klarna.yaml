@@ -1,0 +1,8 @@
+name: Klarna
+
+rules:
+  browser:
+    js_global: window.Klarna
+    html_contains:
+      - x.klarnacdn.net
+      - klarna.com/us/payments

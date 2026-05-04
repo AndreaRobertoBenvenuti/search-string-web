@@ -1,0 +1,8 @@
+name: Drift
+
+rules:
+  browser:
+    js_global: window.drift
+    html_contains:
+      - js.driftt.com
+      - drift.com/include/

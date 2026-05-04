@@ -1,0 +1,7 @@
+name: Scalapay
+
+rules:
+  browser:
+    html_contains:
+      - cdn.scalapay.com
+      - scalapay.com/widget

@@ -1,0 +1,8 @@
+name: Adyen
+
+rules:
+  browser:
+    js_global: window.AdyenCheckout
+    html_contains:
+      - checkoutshopper-live.adyen.com
+      - adyen.com/checkout

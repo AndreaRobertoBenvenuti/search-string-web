@@ -1,0 +1,8 @@
+name: Stripe
+
+rules:
+  browser:
+    js_global: window.Stripe
+    html_contains:
+      - js.stripe.com/v3
+      - stripe.com/v3

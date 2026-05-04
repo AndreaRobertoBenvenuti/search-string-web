@@ -1,0 +1,9 @@
+name: Freshdesk / Freshchat
+
+rules:
+  browser:
+    js_global: window.fcWidget
+    html_contains:
+      - wchat.freshchat.com
+      - widget.freshworks.com
+      - freshbots.org

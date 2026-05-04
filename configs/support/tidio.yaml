@@ -1,0 +1,8 @@
+name: Tidio
+
+rules:
+  browser:
+    js_global: window.tidioChatApi
+    html_contains:
+      - code.tidio.co
+      - tidio.co/talk/

@@ -1,0 +1,17 @@
+name: Wix
+
+rules:
+  dns:
+    cname_contains:
+      - wix.com
+      - wixdns.net
+
+  headers:
+    contains:
+      - x-wix-
+
+  browser:
+    js_global: window.wixBiSession
+    html_contains:
+      - static.wixstatic.com
+      - wix-warmup-data
