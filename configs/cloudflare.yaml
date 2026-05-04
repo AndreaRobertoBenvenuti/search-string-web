@@ -1,0 +1,8 @@
+name: Cloudflare
+
+rules:
+  headers:
+    contains:
+      - cf-ray
+      - cf-cache-status
+      - cloudflare

@@ -1,0 +1,15 @@
+name: HubSpot
+
+rules:
+  headers:
+    contains:
+      - x-hs-
+      - hubspot
+
+  browser:
+    js_global: window._hsq
+    html_contains:
+      - js.hs-scripts.com
+      - js.hsforms.net
+      - js.hs-analytics.net
+      - hs-script-loader

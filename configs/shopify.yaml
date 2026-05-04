@@ -1,0 +1,21 @@
+name: Shopify
+
+rules:
+  dns:
+    cname_contains:
+      - myshopify.com
+
+  headers:
+    contains:
+      - shopify
+
+  json_probe:
+    endpoint: /products.json
+    key_exists: products
+
+  browser:
+    js_global: window.Shopify
+    html_contains:
+      - cdn.shopify.com
+      - shopify.theme
+      - myshopify.com

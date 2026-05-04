@@ -1,24 +1,36 @@
-# Search-String-Web: Shopify Detector & Lead Qualifier
+# Tech Stack Detector
 
-A **Web Intelligence** tool that detects Shopify usage at scale with high precision. It uses a 4-level waterfall detection method to minimize false positives and classifies every site as active, dead, or running a competing technology — turning raw URL lists into qualified leads.
+A high-precision **Web Intelligence** engine that detects any technology across a list of URLs. It uses a 4-phase waterfall method (DNS → HTTP Headers → JSON API → Playwright browser) to minimize false positives and classifies every site as active, dead, or running a different stack — turning raw URL lists into qualified leads.
+
+Detection rules are **fully config-driven**: adding a new technology requires only a YAML file, no code changes.
 
 ---
 
 ## Project Structure
 
 ```
-search-string-web/
-├── src/
-│   └── shopify_detector.py    # Main async parallel engine (production-ready)
+tech-stack-detector/
+├── engine/                        # Generic async waterfall engine
+│   ├── core.py                    # Main runner — orchestrates phases, writes CSV
+│   └── phases/
+│       ├── dns.py                 # Phase 1: CNAME lookup
+│       ├── headers.py             # Phase 2: HTTP response headers
+│       ├── json_probe.py          # Phase 3: JSON endpoint probe
+│       └── browser.py             # Phase 4: Playwright JS/HTML inspection
+├── configs/                       # One YAML file per technology
+│   ├── shopify.yaml
+│   ├── woocommerce.yaml
+│   ├── wordpress.yaml
+│   ├── hubspot.yaml
+│   └── cloudflare.yaml
+├── detectors/
+│   └── shopify/                   # Original standalone Shopify detector (kept for reference)
+│       ├── shopify_detector.py
+│       └── data/
 ├── data/
-│   ├── siti.txt               # Input file — one URL per line
-│   ├── sample_output.csv      # Example output
-│   └── output/                # Generated reports are saved here
-├── .old/                      # Deprecated engine versions (kept for reference)
-│   ├── v1_cerca_stringa.py    # V1: Basic synchronous text search
-│   ├── v2_cerca_stringa_pro.py      # V2: 4-phase fingerprinting
-│   ├── v3_cerca_stringa_proDEBUG.py # V3: V2 with verbose debug logging
-│   └── v4_cerca_shopify.py    # V4: Async engine, simpler output format
+│   └── output/                    # Generated reports land here
+├── .old/                          # Deprecated engine versions
+├── run.py                         # CLI entrypoint
 ├── LICENSE
 └── README.md
 ```
@@ -27,12 +39,12 @@ search-string-web/
 
 ## Requirements
 
-Python 3.10+. Install dependencies:
+Python 3.10+:
 
 ```bash
-pip install playwright aiohttp dnspython requests
+pip install playwright aiohttp dnspython pyyaml
 
-# Install headless browser binaries (required for Playwright)
+# Install headless browser binaries
 playwright install
 ```
 
@@ -40,89 +52,123 @@ playwright install
 
 ## Usage
 
-### 1. Prepare input
-
-Add the URLs to analyze in `data/siti.txt`, one per line. Plain domains work too — the script automatically prepends `https://`:
-
-```
-allbirds.com
-www.example.com
-https://another-store.com
-```
-
-### 2. Run
-
-Execute from the project root:
-
 ```bash
-python src/shopify_detector.py
+# Detect Shopify across a URL list
+python run.py --config configs/shopify.yaml --input data/sites.txt
+
+# Detect WooCommerce, custom output path
+python run.py --config configs/woocommerce.yaml --input data/sites.txt --output data/output/woo.csv
+
+# Tune concurrency and timeout
+python run.py --config configs/shopify.yaml --input data/sites.txt --concurrent 30 --timeout 25
 ```
 
-The engine processes **20 sites in parallel** by default (configurable via `CONCURRENT_LIMIT`). Hundreds of sites can be analyzed in minutes.
+**Input file** (`data/sites.txt`): one URL or domain per line. The engine auto-prepends `https://` to bare domains.
+
+**Output**: a semicolon-delimited CSV (UTF-8 with BOM for direct Excel compatibility) saved to `data/output/<tech>.csv` by default.
 
 ---
 
-## 4-Phase Detection (Waterfall Method)
+## 4-Phase Detection (Waterfall)
 
-Each site is tested in order of speed and computational cost. Detection stops at the first positive result.
+Each site is tested in order of speed and cost. Detection stops at the first positive result.
 
-| # | Phase | Description |
+| # | Phase | How it works |
 |---|-------|-------------|
-| 1 | **DNS Lookup** | Checks CNAME records for direct `myshopify.com` pointers. Fastest, zero cost. |
-| 2 | **HTTP Headers** | Inspects server response headers for Shopify signatures (e.g. `X-Shopify-Stage`) without downloading the full page. |
-| 3 | **JSON API Probe** | Attempts `/products.json` — confirms Shopify even on headless storefronts. |
-| 4 | **JavaScript / Browser RAM** | Uses Playwright to load the page in a headless browser and checks for `window.Shopify` in memory. Catches heavily customized implementations. |
+| 1 | **DNS** | Checks CNAME records for configured targets (e.g. `myshopify.com`). Fastest, zero cost. |
+| 2 | **HTTP Headers** | Inspects response headers for configured patterns without downloading the full page. |
+| 3 | **JSON API Probe** | Hits a configured endpoint (e.g. `/products.json`) and checks for an expected key. Catches headless storefronts. |
+| 4 | **Browser (Playwright)** | Loads the page in a headless browser, checks a JS global and/or HTML patterns. Catches heavily customized implementations. |
 
 ---
 
-## Output
-
-Results are saved to `data/output/report_shopify.csv` (UTF-8 with BOM, semicolon-delimited for direct Excel compatibility).
+## Output columns
 
 | Column | Values |
 |--------|--------|
-| `URL` | The analyzed site address |
-| `USA SHOPIFY` | `SI` (confirmed) or `NO` |
-| `METODO RILEVAMENTO` | Which detection phase succeeded (DNS, Headers, JSON API, JavaScript, HTML Source) |
-| `STATO SITO` | `Attivo`, `Attivo (Altra Tecnologia)`, `Sito Inesistente/Scaduto`, `Errore Connessione (Sito Morto)`, `Timeout (Sito Lentissimo)` |
+| `URL` | The analyzed site |
+| `USES <TECH>` | `YES` or `NO` |
+| `DETECTION METHOD` | Which phase succeeded (`DNS`, `HTTP Headers`, `JSON API`, `JavaScript/Browser`) |
+| `SITE STATUS` | `Active`, `Active (Other Technology)`, `Dead Domain (NXDOMAIN)`, `Connection Error (Site Down)`, `Timeout (Site Too Slow)` |
 
-A summary is printed to the console at the end:
-
-```
-========================================
-📊 RECAP FINALE ANALISI
-========================================
-✅ Siti Shopify Trovati:     42
-🔍 Concorrenti (Altra Tech): 31
-💀 Siti Morti/Offline:       7
-📈 Totale Analizzati:        100
-⏱️ Tempo Impiegato:          94.3 secondi
-📂 Report salvato in:        data/output/report_shopify.csv
-========================================
-```
-
-> **Business value:** Sites marked `NO` with status `Attivo (Altra Tecnologia)` are migration opportunities (e.g. WooCommerce or Wix stores). Dead sites are filtered automatically so the sales team doesn't waste time on them.
+> **Business value:** Sites marked `NO` with status `Active (Other Technology)` are migration opportunities. Dead sites are filtered automatically so your team doesn't waste time on them.
 
 ---
 
-## Configuration
+## Adding a new technology
 
-Edit the constants at the top of `src/shopify_detector.py`:
+Create a YAML file in `configs/`. All fields are optional — only include the phases that apply.
 
-| Constant | Default | Description |
-|----------|---------|-------------|
-| `CONCURRENT_LIMIT` | `20` | Max sites processed in parallel |
-| `TIMEOUT_SECONDS` | `20` | Per-site timeout |
-| `FILE_INPUT` | `data/siti.txt` | Input URL list |
-| `FILE_OUTPUT` | `data/output/report_shopify.csv` | Output report path |
+```yaml
+# configs/magento.yaml
+name: Magento
+
+rules:
+  headers:
+    contains:
+      - x-magento-
+      - mage-
+
+  browser:
+    js_global: window.Magento
+    html_contains:
+      - /static/frontend/
+      - mage/translate
+```
+
+Then run:
+
+```bash
+python run.py --config configs/magento.yaml --input data/sites.txt
+```
+
+That's it.
+
+---
+
+## Built-in configs
+
+| Config | Detects | Phases used |
+|--------|---------|-------------|
+| `shopify.yaml` | Shopify storefronts | DNS, Headers, JSON, Browser |
+| `woocommerce.yaml` | WooCommerce stores | Headers, JSON, Browser |
+| `wordpress.yaml` | WordPress sites | Headers, JSON, Browser |
+| `hubspot.yaml` | HubSpot CMS / tracking | Headers, Browser |
+| `cloudflare.yaml` | Cloudflare CDN | Headers only |
+
+---
+
+## Configuration reference
+
+```yaml
+name: My Technology        # Human-readable label used in output and summary
+
+rules:
+  dns:
+    cname_contains:        # List of strings to match against CNAME targets
+      - example.com
+
+  headers:
+    contains:              # List of strings matched against header name+value
+      - x-powered-by-mytech
+
+  json_probe:
+    endpoint: /api/check   # Path appended to the site URL
+    key_exists: data       # Top-level JSON key that must be present
+
+  browser:
+    js_global: window.MyLib          # JS expression evaluated in browser context
+    html_contains:                   # List of strings searched in page HTML
+      - mytech-script.js
+```
 
 ---
 
 ## Legal & Ethics
 
-- **Server load**: Concurrency limits and timeouts are in place to avoid being mistaken for a DoS attack.
+- **Server load**: Concurrency limits and timeouts prevent the tool from being mistaken for a DoS attack.
 - **Privacy**: Only public technical metadata is analyzed. No personal data is extracted. **GDPR compliant**.
 
 ---
 
-*Built to transform raw site lists into qualified leads for sales teams.*
+*Built to transform raw site lists into qualified leads for sales and research teams.*

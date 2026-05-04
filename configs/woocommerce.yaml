@@ -1,0 +1,19 @@
+name: WooCommerce
+
+rules:
+  headers:
+    contains:
+      - woocommerce
+      - x-wc-
+
+  json_probe:
+    endpoint: /wp-json/wc/v3/products
+    key_exists: id
+
+  browser:
+    js_global: window.wc
+    html_contains:
+      - /wp-content/plugins/woocommerce/
+      - woocommerce-cart
+      - woocommerce-checkout
+      - wc-block-
