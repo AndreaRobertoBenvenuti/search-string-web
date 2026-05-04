@@ -1,5 +1,12 @@
 # Tech Stack Detector
 
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Playwright](https://img.shields.io/badge/Playwright-async-orange?logo=playwright&logoColor=white)
+![Technologies](https://img.shields.io/badge/Technologies-45%2B-purple)
+![Async](https://img.shields.io/badge/Concurrency-async%2Fawait-teal)
+![Anti-DDoS](https://img.shields.io/badge/Anti--DDoS-built--in-red)
+
 A high-precision **Web Intelligence** engine that detects any technology across a list of URLs. It uses a 4-phase waterfall method (DNS → HTTP Headers → JSON API → Playwright browser) to minimize false positives and classifies every site as active, dead, or running a different stack — turning raw URL lists into qualified leads.
 
 Detection rules are **fully config-driven**: adding a new technology requires only a YAML file, no code changes.
