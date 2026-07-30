@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Generated CSV reports
+data/output/
+
+# Local tool state
+.serena/
