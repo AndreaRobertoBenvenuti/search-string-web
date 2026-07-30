@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
 Usage:
-    python run.py --config configs/ecommerce/shopify.yaml --input data/sites.txt
-    python run.py --config configs/ecommerce/woocommerce.yaml --input data/sites.txt --output data/output/woo.csv
+    python run.py --config configs/ecommerce/shopify.yaml --input detectors/shopify/data/siti.txt
+    python run.py --config configs/ecommerce/woocommerce.yaml --input detectors/shopify/data/siti.txt --output data/output/woo.csv
 
     # Polite mode — safe for scanning unknown sites
-    python run.py --config configs/ecommerce/shopify.yaml --input data/sites.txt \\
+    python run.py --config configs/ecommerce/shopify.yaml --input detectors/shopify/data/siti.txt \\
         --concurrent 10 --delay-min 1 --delay-max 3 --domain-gap 2 --respect-robots
 
     # Faster mode — trusted lists, no repeated domains
-    python run.py --config configs/ecommerce/shopify.yaml --input data/sites.txt \\
+    python run.py --config configs/ecommerce/shopify.yaml --input detectors/shopify/data/siti.txt \\
         --concurrent 30 --timeout 25
 """
 import argparse
@@ -17,6 +17,12 @@ import asyncio
 import os
 import sys
 import yaml
+
+# Windows consoles default to cp1252, which cannot encode the emoji used in the
+# progress output — force UTF-8 so the run doesn't die on the first print.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
 
 
 def parse_args():

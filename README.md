@@ -65,25 +65,25 @@ playwright install
 
 ```bash
 # Detect Shopify across a URL list
-python run.py --config configs/ecommerce/shopify.yaml --input data/sites.txt
+python run.py --config configs/ecommerce/shopify.yaml --input detectors/shopify/data/siti.txt
 
 # Detect WooCommerce, custom output path
-python run.py --config configs/ecommerce/woocommerce.yaml --input data/sites.txt --output data/output/woo.csv
+python run.py --config configs/ecommerce/woocommerce.yaml --input detectors/shopify/data/siti.txt --output data/output/woo.csv
 
 # Detect HubSpot or Intercom
-python run.py --config configs/crm_marketing/hubspot.yaml --input data/sites.txt
-python run.py --config configs/support/intercom.yaml --input data/sites.txt
+python run.py --config configs/crm_marketing/hubspot.yaml --input detectors/shopify/data/siti.txt
+python run.py --config configs/support/intercom.yaml --input detectors/shopify/data/siti.txt
 
 # Polite mode — safe for scanning unknown/public sites
-python run.py --config configs/ecommerce/shopify.yaml --input data/sites.txt \
+python run.py --config configs/ecommerce/shopify.yaml --input detectors/shopify/data/siti.txt \
     --concurrent 10 --delay-min 1 --delay-max 3 --domain-gap 2 --respect-robots
 
 # Fast mode — trusted lists, no repeated domains
-python run.py --config configs/ecommerce/shopify.yaml --input data/sites.txt \
+python run.py --config configs/ecommerce/shopify.yaml --input detectors/shopify/data/siti.txt \
     --concurrent 30 --timeout 25
 ```
 
-**Input file** (`data/sites.txt`): one URL or domain per line. The engine auto-prepends `https://` to bare domains.
+**Input file**: one URL or domain per line. The engine auto-prepends `https://` to bare domains. The bundled list lives at `detectors/shopify/data/siti.txt` (100 domains) — add new targets by appending a line. Any path works; `--input` is not tied to the config you pass.
 
 **Output**: a semicolon-delimited CSV (UTF-8 with BOM for direct Excel compatibility) saved to `data/output/<tech>.csv` by default.
 
@@ -139,7 +139,7 @@ rules:
 Then run:
 
 ```bash
-python run.py --config configs/ecommerce/magento.yaml --input data/sites.txt
+python run.py --config configs/ecommerce/magento.yaml --input detectors/shopify/data/siti.txt
 ```
 
 That's it.
